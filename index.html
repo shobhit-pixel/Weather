@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Atmosync India | Live Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- LOADING -->
+  <div id="loading-overlay">
+    <div class="load-inner">
+      <div class="load-ring"></div>
+      <div class="load-text">
+        <upercase>Atmosync <span>INDIA</span></upercase>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D CANVAS -->
+  <canvas id="sky-canvas"></canvas>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <!-- ══════════ SELECTOR OVERLAY ══════════ -->
+  <div id="selector-overlay">
+    <div class="sel-card">
+      <button class="sel-close" id="close-overlay-btn"><span>✕</span></button>
+      <p class="sel-title">LOCATE</p>
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+        <input type="text" id="global-search" placeholder="Search district or state…" autocomplete="off"
+          spellcheck="false">
+      </div>
+      <div id="quick-results"></div>
+      <div id="dropdown-section">
+        <label class="sel-label">STATE</label>
+        <select id="state-select" class="sel-select">
+          <option value="">— Select State —</option>
+        </select>
+        <label class="sel-label">DISTRICT</label>
+        <select id="district-select" class="sel-select" disabled>
+          <option value="">— Select District —</option>
+        </select>
+        <button id="apply-btn" class="sel-apply" disabled>GO →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ABOUT OVERLAY ══════════ -->
+  <div id="about-overlay">
+    <div class="about-card">
+      <button class="sel-close" id="close-about-btn"><span>✕</span></button>
+      <div class="about-logo">⬡</div>
+      <h2 class="about-name">Atmosync INDIA</h2>
+      <p class="about-tag">// Live Weather Intelligence</p>
+      <p class="about-desc">Real-time weather across every district of India. Built for speed, accuracy and beautiful
+        design.</p>
+      <div class="about-hr"></div>
+      <div class="about-links">
+        <a href="mailto:YOUR_EMAIL@gmail.com" class="about-link">
+          <div class="alink-icon mail-icon">✉</div>
+          <div class="alink-body">
+            <span class="alink-label">EMAIL</span>
+            <span class="alink-val">YOUR_EMAIL@gmail.com</span>
+          </div>
+          <span class="alink-arr">↗</span>
+        </a>
+        <a href="https://instagram.com/YOUR_USERNAME" target="_blank" class="about-link">
+          <div class="alink-icon insta-icon">◈</div>
+          <div class="alink-body">
+            <span class="alink-label">INSTAGRAM</span>
+            <span class="alink-val">@YOUR_USERNAME</span>
+          </div>
+          <span class="alink-arr">↗</span>
+        </a>
+      </div>
+      <div class="about-hr"></div>
+      <p class="about-foot">Powered by <em>Open-Meteo API</em> · Data refreshes live</p>
+    </div>
+  </div>
+
+  <!-- ══════════ MAIN UI ══════════ -->
+  <div class="ui-root">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <button class="loc-pill" id="location-btn">
+        <span class="loc-pin">⊕</span>
+        <div class="loc-text">
+          <span class="loc-district" id="ui-district">Ahmedabad</span>
+          <span class="loc-state" id="ui-state">Gujarat</span>
+        </div>
+        <span class="loc-caret">⌄</span>
+      </button>
+      <div class="topbar-right">
+        <div class="india-flag">
+          <div class="fl-o"></div>
+          <div class="fl-w">
+            <div class="fl-dot"></div>
+          </div>
+          <div class="fl-g"></div>
+        </div>
+        <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+        <button class="icon-btn" id="about-btn" title="About">ℹ</button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <main class="hero">
+      <div class="hero-icon" id="hero-icon">☀</div>
+      <div class="temp-display" id="temp">--°</div>
+      <div class="cond-label" id="condition">LOADING</div>
+      <div class="hi-lo">
+        <span class="lo" id="temp-low">↓ --°</span>
+        <span class="hl-div">/</span>
+        <span class="hi" id="temp-high">↑ --°</span>
+      </div>
+
+      <!-- UV + AQI badges -->
+      <div class="extra-badges">
+        <div class="badge" id="badge-uv">
+          <span class="badge-icon">☀</span>
+          <span class="badge-label">UV</span>
+          <span class="badge-val" id="uv-val">--</span>
+        </div>
+        <div class="badge" id="badge-precip">
+          <span class="badge-icon">💧</span>
+          <span class="badge-label">PRECIP</span>
+          <span class="badge-val" id="precip-val">-- mm</span>
+        </div>
+        <div class="badge" id="badge-sunrise">
+          <span class="badge-icon">🌅</span>
+          <span class="badge-label">SUNRISE</span>
+          <span class="badge-val" id="sunrise-val">--:--</span>
+        </div>
+        <div class="badge" id="badge-sunset">
+          <span class="badge-icon">🌇</span>
+          <span class="badge-label">SUNSET</span>
+          <span class="badge-val" id="sunset-val">--:--</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- DASHBOARD CARD -->
+    <section class="dash-card" id="dashboard">
+
+      <!-- Stats grid -->
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-lbl">💨 WIND</span>
+          <span class="stat-val" id="wind">--</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-lbl">💧 HUMIDITY</span>
+          <span class="stat-val" id="humidity">--</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-lbl">🌡 FEELS LIKE</span>
+          <span class="stat-val" id="feelslike">--</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-lbl">👁 VISIBILITY</span>
+          <span class="stat-val" id="visibility">--</span>
+        </div>
+      </div>
+
+      <div class="dash-hr"></div>
+
+      <!-- 5-day forecast -->
+      <div class="forecast-row" id="forecast-strip"></div>
+
+      <!-- Hourly temp bar -->
+      <div class="dash-hr"></div>
+      <p class="section-label">HOURLY FORECAST</p>
+      <div class="hourly-row" id="hourly-strip"></div>
+
+      <!-- Wind compass -->
+      <div class="dash-hr"></div>
+      <div class="extras-row">
+        <div class="compass-wrap">
+          <p class="section-label">WIND DIR</p>
+          <div class="compass" id="compass">
+            <div class="compass-ring"></div>
+            <div class="compass-needle" id="compass-needle"></div>
+            <div class="compass-center"></div>
+            <span class="compass-label n">N</span>
+            <span class="compass-label s">S</span>
+            <span class="compass-label e">E</span>
+            <span class="compass-label w">W</span>
+          </div>
+          <p class="compass-deg" id="compass-deg">--°</p>
+        </div>
+        <div class="daylight-wrap">
+          <p class="section-label">DAYLIGHT ARC</p>
+          <div class="daylight-arc-container">
+            <canvas id="daylight-canvas" width="180" height="100"></canvas>
+          </div>
+          <p class="daylight-info" id="daylight-info">Day length: --h --m</p>
+        </div>
+      </div>
+
+    </section>
+
+  </div><!-- /ui-root -->
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
